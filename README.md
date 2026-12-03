@@ -175,4 +175,4 @@ All **109 unit tests** pass (`0` failures, `0` errors, `0` skipped):
 
 ## License
 
-Copyright (c) 2026 Mostafa Ahmed, Abdleahman Thabet Mehany, Asmaa Adel
+Copyright (c) 2026 Mostafa Ahmed, Abdelrahman Thabet Mehany, Asmaa Adel
