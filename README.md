@@ -175,4 +175,7 @@ All **109 unit tests** pass (`0` failures, `0` errors, `0` skipped):
 
 ## License
 
+
+This project is licensed under the MIT License — see the LICENSE file for details.
+
 Copyright (c) 2026 Mostafa Ahmed, Abdelrahman Thabet Mehany, Asmaa Adel
