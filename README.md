@@ -70,10 +70,6 @@ Banking-System-Testing-DEPI-main/
 │   └── SQLQuery1.sql                      # 5-phase T-SQL script (DDL, DCL, DML, DQL, Joins)
 ├── qa/                                    # QA tracking artifacts
 │   └── jira_test_cases.csv                # 58 Jira-ready test cases
-├── docs/                                  # Presentation & visual deliverables
-│   ├── Banking_System_Testing_DEPI.pptx
-│   ├── Banking_System_Testing_DEPI_Infographic.png
-│   └── presentation_script_bilingual.md
 ├── LICENSE                                # MIT License
 └── README.md
 ```
