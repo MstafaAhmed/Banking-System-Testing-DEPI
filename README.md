@@ -1,6 +1,7 @@
 # Banking-System-Testing-DEPI
 
-A Java-based Banking System application featuring **115 passing JUnit 5 & Selenium 4 tests**, **JaCoCo code coverage**, and a **5-phase SQL Server database script**, built as the **DEPI (Digital Egypt Pioneers Initiative) Software Development Track — Software Testing Specialisation** graduation project.
+A Java-based Banking System application featuring **115 passing JUnit 5 & Selenium 4 tests**, a **REST API layer (`ApiServer.java`) with a Postman/Newman suite**, **JaCoCo code coverage**, and a **5-phase SQL Server database script**, built as the **DEPI (Digital Egypt Pioneers Initiative) Software Development Track — Software Testing Specialisation** graduation project.
+
 
 
 
@@ -18,8 +19,8 @@ A Java-based Banking System application featuring **115 passing JUnit 5 & Seleni
 - [Project Structure](#project-structure)
 - [Tech Stack](#tech-stack)
 - [Getting Started](#getting-started)
-- [Running Tests & Coverage](#running-tests--coverage)
-- [Test Suite Breakdown](#test-suite-breakdown)
+- [REST API & Postman Testing](#rest-api--postman-testing)
+- [Running Unit & Browser Tests](#running-unit--browser-tests)
 - [SQL Server Database Script](#sql-server-database-script)
 - [Team](#team)
 - [License](#license)
@@ -28,20 +29,11 @@ A Java-based Banking System application featuring **115 passing JUnit 5 & Seleni
 
 ## Features
 
-### Core Banking Application (Java CLI)
-- **Customer Management**: Auto-generated customer IDs (`C00001`, `C00002`, ...) with validation for non-empty names and emails.
-- **Account Types**:
-  - **Checking Account (`Account_Checking`)**: Standard account earning zero interest (`0.00`).
-  - **Savings Account (`Account_Savings`)**: Earns interest with a default rate of **2%** (`0.02`) or a custom non-negative rate.
-- **Account Lifecycle**: Supports `ACTIVE`, `FROZEN`, and `CLOSED` states (`freeze()`, `activate()`, `close()`), blocking transactions on non-active accounts and preventing reactivation of closed accounts.
-- **Transactions & Precision**:
-  - Monetary calculations use `BigDecimal` rounded to 2 decimal places (`RoundingMode.HALF_UP`).
-  - Automatic transaction logging (`T000001`, ...) with `LocalDateTime` timestamps, types (`DEPOSIT`, `WITHDRAWAL`, `TRANSFER_IN`, `TRANSFER_OUT`, `INTEREST`), and statuses (`COMPLETED`, `FAILED` — including failed withdrawal attempts due to insufficient balance).
-- **Interactive Console Menu**: 10-option CLI (`BankingSystem.java`) for creating customers, opening accounts, depositing, withdrawing, checking balances/estimated interest, and viewing transaction histories or account summaries.
-
-### Automated Unit & Browser Testing
-- **109 JUnit 5 Unit Tests** across 6 classes covering domain logic, boundary values, rounding, exception messages, and unmodifiable collections.
-- **6 Selenium 4 Browser Tests** (`SeleniumBankingTest.java`) running in headless Chrome against an embedded JDK `HttpServer` backed by `Bank.java`.
+- **Customer & Account Management**: Auto-generated IDs (`C00001`, `A000001`, `T000001`), Checking (`0%` interest) and Savings (`2%` default or custom interest) accounts, and strict `ACTIVE`/`FROZEN`/`CLOSED` lifecycle rules.
+- **Financial Precision & Audit Trail**: `BigDecimal` `HALF_UP` two-decimal precision, `LocalDateTime` transaction logging, and `FAILED` withdrawal recording on insufficient balance.
+- **Interactive CLI (`BankingSystem.java`)**: 10-option console menu for full customer, account, and transaction operations.
+- **REST API Layer (`ApiServer.java`)**: Lightweight JDK `HttpServer` exposing `/api/*` endpoints over the `Bank` domain model with zero external dependencies.
+- **Comprehensive QA Coverage**: 109 JUnit 5 unit tests, 6 Selenium 4 headless Chrome tests, Postman/Newman API collection, 58 Jira-ready test cases (`qa/jira_test_cases.csv`), and JaCoCo `0.8.15` coverage.
 
 ---
 
@@ -49,32 +41,40 @@ A Java-based Banking System application featuring **115 passing JUnit 5 & Seleni
 
 ```text
 Banking-System-Testing-DEPI-main/
-├── BankingSystem/
+├── BankingSystem/                         # Maven Java 26 project
 │   ├── pom.xml
 │   └── src/
 │       ├── main/java/com/mycompany/bankingsystem/
-│       │   ├── BankingSystem.java           # CLI entry point & menu loop
-│       │   ├── Bank.java                    # Customer & account registry/operations
-│       │   ├── Customer.java                # Customer entity & account list
-│       │   ├── Account.java                 # Abstract base account & transaction logic
-│       │   ├── Account_Checking.java        # Checking account implementation
-│       │   ├── Account_Savings.java         # Savings account & interest calculation
-│       │   ├── Transaction.java             # Immutable transaction record
-│       │   ├── enum_AccountStatus.java      # ACTIVE, FROZEN, CLOSED
-│       │   ├── enum_AccountType.java        # SAVINGS, CHECKING
-│       │   ├── enum_TransactionStatus.java  # COMPLETED, FAILED
-│       │   └── enum_TransactionType.java    # DEPOSIT, WITHDRAWAL, TRANSFER_IN, TRANSFER_OUT, INTEREST
+│       │   ├── BankingSystem.java         # Interactive 10-option CLI
+│       │   ├── ApiServer.java             # JDK HttpServer REST API (/api/*)
+│       │   ├── Bank.java                  # Customer & account registry
+│       │   ├── Customer.java              # Customer entity & account list
+│       │   ├── Account.java               # Abstract base account & lifecycle
+│       │   ├── Account_Checking.java      # Checking account (0% interest)
+│       │   ├── Account_Savings.java       # Savings account (2% default interest)
+│       │   ├── Transaction.java           # Immutable transaction record
+│       │   └── enum_*.java                # Status & type enums (4 files)
 │       └── test/java/
-│           ├── AccountTest.java             # 36 unit tests
-│           ├── BankTest.java                # 26 unit tests
-│           ├── CustomerTest.java            # 15 unit tests
-│           ├── TransactionTest.java         # 15 unit tests
-│           ├── AccountSavingsTest.java      # 13 unit tests
-│           ├── AccountCheckingTest.java     # 4 unit tests
-│           └── SeleniumBankingTest.java     # 6 end-to-end headless Chrome tests
-├── Data Base/
-│   └── SQLQuery1.sql                        # 5-phase SQL Server script (DDL, DCL, DML, DQL, Joins/Subqueries)
-├── LICENSE                                  # MIT License
+│           ├── AccountTest.java           # 36 unit tests
+│           ├── BankTest.java              # 26 unit tests
+│           ├── CustomerTest.java          # 15 unit tests
+│           ├── TransactionTest.java       # 15 unit tests
+│           ├── AccountSavingsTest.java    # 13 unit tests
+│           ├── AccountCheckingTest.java   # 4 unit tests
+│           └── SeleniumBankingTest.java   # 6 end-to-end headless Chrome tests
+├── api-testing/                           # Postman & Newman API test suite
+│   ├── BankingSystem.postman_collection.json
+│   ├── BankingSystem.local.postman_environment.json
+│   └── README.md
+├── database/                              # SQL Server database scripts
+│   └── SQLQuery1.sql                      # 5-phase T-SQL script (DDL, DCL, DML, DQL, Joins)
+├── qa/                                    # QA tracking artifacts
+│   └── jira_test_cases.csv                # 58 Jira-ready test cases
+├── docs/                                  # Presentation & visual deliverables
+│   ├── Banking_System_Testing_DEPI.pptx
+│   ├── Banking_System_Testing_DEPI_Infographic.png
+│   └── presentation_script_bilingual.md
+├── LICENSE                                # MIT License
 └── README.md
 ```
 
@@ -87,7 +87,8 @@ Banking-System-Testing-DEPI-main/
 | **Language** | Java 26 (`maven.compiler.release=26`) |
 | **Build Tool** | Apache Maven (`com.mycompany:BankingSystem:1.0-SNAPSHOT`) |
 | **Unit Testing** | JUnit Jupiter `5.11.4` + Maven Surefire `3.5.2` |
-| **Browser Testing** | Selenium WebDriver `4` (`selenium-java`, headless `ChromeDriver`) + JDK `HttpServer` |
+| **Browser Testing** | Selenium WebDriver `4` (`selenium-java`, headless `ChromeDriver`) |
+| **API Testing** | JDK `HttpServer` (`ApiServer.java`) + Postman / Newman |
 | **Code Coverage** | JaCoCo `0.8.15` (Java 26 compatible) |
 | **Database** | Microsoft SQL Server (SSMS / T-SQL) |
 
@@ -99,73 +100,66 @@ Banking-System-Testing-DEPI-main/
 - **JDK 26** (must match `<maven.compiler.release>26</maven.compiler.release>` in `pom.xml`)
 - **Apache Maven 3.x**
 - **Google Chrome / Chromium** (required by `SeleniumBankingTest`)
-- **SQL Server & SSMS** (optional, for running `Data Base/SQLQuery1.sql`)
+- **Postman** or **Newman** (for API testing)
+- **SQL Server & SSMS** (optional, for `database/SQLQuery1.sql`)
 
-### Build & Run the CLI Application
-
+### Run the Console CLI
 ```bash
 cd BankingSystem
-mvn compile
-mvn exec:java -Dexec.mainClass="com.mycompany.bankingsystem.BankingSystem"
-```
-
-### CLI Menu Options
-
-```text
-====================================
-           BANKING SYSTEM
-====================================
-1. Create New Customer
-2. Open Checking Account
-3. Open Savings Account
-4. Deposit Money
-5. Withdraw Money
-6. Check Account Balance
-7. View Transaction History
-8. Display Customer Information
-9. Display All Accounts
-0. Exit
-====================================
+mvn compile exec:java -Dexec.mainClass="com.mycompany.bankingsystem.BankingSystem"
 ```
 
 ---
 
-## Running Tests & Coverage
+## REST API & Postman Testing
 
-Run the full **115-test suite** (109 unit tests + 6 Selenium browser tests):
+Start the REST server (runs at `http://localhost:8080/api`, override port with `-Dport=9090`):
+```bash
+cd BankingSystem
+mvn compile exec:java -Dexec.mainClass="com.mycompany.bankingsystem.ApiServer"
+```
 
+Import `api-testing/BankingSystem.postman_collection.json` and `api-testing/BankingSystem.local.postman_environment.json` into Postman, or run via Newman:
+```bash
+newman run api-testing/BankingSystem.postman_collection.json -e api-testing/BankingSystem.local.postman_environment.json
+```
+
+| Method | Endpoint | Purpose |
+| :--- | :--- | :--- |
+| `GET` | `/api/health` | Health check |
+| `POST` / `GET` | `/api/customers` | Create / list customers |
+| `GET` | `/api/customers/{id}` | Get customer details |
+| `POST` | `/api/customers/{id}/accounts` | Open `CHECKING` / `SAVINGS` account |
+| `GET` | `/api/accounts`, `/api/accounts/{no}` | List / get account |
+| `GET` | `/api/accounts/{no}/balance` | Balance (+ estimated interest for savings) |
+| `POST` | `/api/accounts/{no}/deposit`, `/withdraw` | Deposit / withdraw funds |
+| `GET` | `/api/accounts/{no}/transactions` | Transaction history |
+| `PATCH` | `/api/accounts/{no}/status` | Update status (`FROZEN` / `ACTIVE` / `CLOSED`) |
+
+---
+
+## Running Unit & Browser Tests
+
+Run all **115 tests** (109 JUnit 5 unit tests + 6 Selenium 4 browser tests):
 ```bash
 cd BankingSystem
 mvn clean test
 ```
 
-Generate the **JaCoCo code coverage report**:
-
+Generate the **JaCoCo code coverage report** (`BankingSystem/target/site/jacoco/index.html`):
 ```bash
 cd BankingSystem
 mvn verify
 ```
 
-After `mvn verify` completes, open the HTML coverage report at:
-
-```text
-BankingSystem/target/site/jacoco/index.html
-```
-
----
-
-## Test Suite Breakdown
-
-All **115 tests** pass (`0` failures, `0` errors, `0` skipped):
-
 | Test Class | Tests | Time (s) | Focus Area |
 | :--- | :---: | :---: | :--- |
-| `AccountTest` | 36 | 0.110 | Deposits, withdrawals, rounding, lifecycle states (`ACTIVE`/`FROZEN`/`CLOSED`) |
-| `BankTest` | 26 | 0.078 | Customer/account ID generation, registry lookups, end-to-end flow |
-| `CustomerTest` | 15 | 0.053 | Whitespace trimming, null/blank validation, unmodifiable account list |
-| `TransactionTest` | 15 | 0.037 | `T`-prefixed ID sequence, `HALF_UP` scaling, enum validation |
-| `AccountSavingsTest` | 13 | 0.034 | Default `2%` rate, custom rates, negative/null rate rejection |
-| `SeleniumBankingTest` | 6 | 5.381 | End-to-end headless Chrome UI tests (customer, account, deposit, withdraw, history) |
+| `AccountTest` | 36 | 0.110 | Deposits, withdrawals, rounding, lifecycle states |
+| `BankTest` | 26 | 0.078 | Customer/account IDs, registry lookups, end-to-end flow |
+| `CustomerTest` | 15 | 0.053 | Trimming, null/blank validation, unmodifiable lists |
+| `TransactionTest` | 15 | 0.037 | `T`-ID sequence, `HALF_UP` scaling, enum validation |
+| `AccountSavingsTest` | 13 | 0.034 | Default `2%` rate, custom rates, negative rejection |
+| `SeleniumBankingTest` | 6 | 5.381 | End-to-end headless Chrome UI tests |
 | `AccountCheckingTest` | 4 | 0.122 | `CHECKING` type and zero-interest guarantee |
 | **Total** | **115** | **5.815** | **Full unit + browser UI coverage** |
 
@@ -173,13 +167,12 @@ All **115 tests** pass (`0` failures, `0` errors, `0` skipped):
 
 ## SQL Server Database Script
 
-`Data Base/SQLQuery1.sql` mirrors the Java domain model (`Customers`, `Accounts`, `Transactions`) in **5 sequential phases** designed for SQL Server Management Studio (SSMS):
-
-1. **Phase 1 — DDL**: Creates `BankingSystem`, defines tables with `PRIMARY KEY`, `FOREIGN KEY`, and `CHECK` constraints, demonstrates `ALTER TABLE`, and includes a `TempBranch` `DROP TABLE` demo.
-2. **Phase 2 — DCL**: Creates server logins and database users (`teller_user`, `auditor_user`) and demonstrates `GRANT`, `DENY`, and `REVOKE`.
-3. **Phase 3 — DML**: Inserts sample customers, accounts, and transactions, followed by `UPDATE` and `DELETE` operations.
-4. **Phase 4 — DQL**: Demonstrates `SELECT`, `WHERE`, `DISTINCT`, `ORDER BY`, `LIKE`, `BETWEEN`, and `IN`.
-5. **Phase 5 — Advanced Queries**: Covers `INNER JOIN`, `LEFT JOIN`, `RIGHT JOIN`, `GROUP BY` with aggregate functions (`COUNT`, `SUM`, `AVG`, `MIN`, `MAX`), `HAVING`, and single/multi-level subqueries.
+`database/SQLQuery1.sql` mirrors the Java domain model (`Customers`, `Accounts`, `Transactions`) in **5 sequential phases** for SSMS:
+1. **Phase 1 — DDL**: Creates `BankingSystem`, tables, `PRIMARY KEY`, `FOREIGN KEY`, `CHECK` constraints, and `ALTER`/`DROP` demos.
+2. **Phase 2 — DCL**: Configures `teller_user` and `auditor_user` with `GRANT`, `DENY`, and `REVOKE`.
+3. **Phase 3 — DML**: Inserts sample records and demonstrates `UPDATE` and `DELETE`.
+4. **Phase 4 — DQL**: Queries with `SELECT`, `WHERE`, `DISTINCT`, `ORDER BY`, `LIKE`, `BETWEEN`, and `IN`.
+5. **Phase 5 — Advanced Queries**: `INNER`/`LEFT`/`RIGHT JOIN`, `GROUP BY`, `HAVING`, and 3-level nested subqueries.
 
 ---
 
@@ -193,5 +186,5 @@ All **115 tests** pass (`0` failures, `0` errors, `0` skipped):
 
 ## License
 
-This project is licensed under the **MIT License** — see the [LICENSE](https://www.google.com/search?q=LICENSE) file for details.
+This project is licensed under the **MIT License** — see the [LICENSE](https://www.google.com/search?q=LICENSE) file for details.  
 Copyright (c) 2026 Mostafa Ahmed, Abdelrahman Thabet Mehany, Asmaa Adel.
